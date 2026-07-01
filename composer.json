@@ -1,0 +1,48 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "alle80/artcompletion",
+    "description": "Zsh completion for Laravel Artisan commands driven by a cacheable JSON manifest. Works with `artisan`, `php artisan`, and `art` aliases.",
+    "type": "library",
+    "license": "MIT",
+    "homepage": "https://github.com/alle80/artcompletion",
+    "authors": [
+        {
+            "name": "Alessandro Succi",
+            "email": "alle80@gmail.com"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/alle80/artcompletion/issues",
+        "source": "https://github.com/alle80/artcompletion"
+    },
+    "keywords": [
+        "laravel",
+        "artisan",
+        "zsh",
+        "completion",
+        "autocomplete",
+        "shell"
+    ],
+    "require": {
+        "php": "^8.1",
+        "illuminate/console": "^10.0 || ^11.0 || ^12.0 || ^13.0",
+        "illuminate/support": "^10.0 || ^11.0 || ^12.0 || ^13.0",
+        "symfony/console": "^6.2 || ^7.0 || ^8.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Alle80\\ArtCompletion\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Alle80\\ArtCompletion\\ArtisanCompletionServiceProvider"
+            ]
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable"
+}
