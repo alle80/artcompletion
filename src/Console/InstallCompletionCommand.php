@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Alle80\ArtCompletion\Console;
 
+use Alle80\ArtCompletion\Console\Concerns\ResolvesCompletionPaths;
 use Illuminate\Console\Command;
-use Illuminate\Support\Str;
 
 class InstallCompletionCommand extends Command
 {
+    use ResolvesCompletionPaths;
+
     /**
      * The name and signature of the console command.
      *
@@ -36,7 +38,7 @@ class InstallCompletionCommand extends Command
             return self::FAILURE;
         }
 
-        if (! is_file($this->laravel->bootstrapPath('cache/artisan-completion.json'))) {
+        if (! is_file($this->manifestPath())) {
             $this->components->warn('Completion manifest not found, generating it first...');
             $this->call('completion:build');
         }
@@ -49,7 +51,7 @@ class InstallCompletionCommand extends Command
             return self::FAILURE;
         }
 
-        $targetDirectory = $home.'/.zsh/completions';
+        $targetDirectory = $this->completionsDirectory($home);
 
         if (! is_dir($targetDirectory) && ! @mkdir($targetDirectory, 0755, true) && ! is_dir($targetDirectory)) {
             $this->components->error(sprintf('Unable to create directory [%s].', $targetDirectory));
@@ -57,7 +59,7 @@ class InstallCompletionCommand extends Command
             return self::FAILURE;
         }
 
-        $completionFunction = '_art-'.$this->projectSlug();
+        $completionFunction = $this->completionFunction();
         $targetPath = $targetDirectory.'/'.$completionFunction;
 
         if (! @copy($stubPath, $targetPath)) {
@@ -141,30 +143,5 @@ class InstallCompletionCommand extends Command
         $this->components->info(sprintf('Configuration appended to [%s].', $zshrcPath));
 
         return true;
-    }
-
-    /**
-     * Resolve the current user home directory.
-     */
-    private function homeDirectory(): ?string
-    {
-        $home = getenv('HOME');
-
-        if (! is_string($home) || $home === '') {
-            $home = $_SERVER['HOME'] ?? null;
-        }
-
-        return is_string($home) && $home !== '' ? rtrim($home, '/') : null;
-    }
-
-    /**
-     * Unique per-project suffix for the installed completion file, so multiple
-     * Laravel projects can install the script without overwriting each other.
-     */
-    private function projectSlug(): string
-    {
-        $slug = Str::slug(basename($this->laravel->basePath()));
-
-        return $slug !== '' ? $slug : substr(md5($this->laravel->basePath()), 0, 8);
     }
 }

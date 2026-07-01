@@ -54,6 +54,20 @@ Use `--path` to write it somewhere else than `bootstrap/cache/artisan-completion
 php artisan completion:build --path=/tmp/artisan-completion.json
 ```
 
+## Uninstall
+
+```shell
+php artisan completion:uninstall
+```
+
+Removes the manifest and the installed completion script, then offers to clean up the related `~/.zshrc` lines (always asking before writing): the project's `compdef` binding is removed — or rebound to another project's script if one is still installed — while the `fpath`/`compinit` lines are only removed when nothing else uses `~/.zsh/completions`. Stale `~/.zcompdump*` caches are cleared so the old mapping does not survive, and empty directories are tidied up.
+
+To remove the package itself afterwards:
+
+```shell
+composer remove alle80/artcompletion
+```
+
 ## How it works
 
 - `completion:build` introspects every registered Artisan command — built-in, application, and package commands (Filament, Livewire, ...) — and writes a JSON manifest with names, descriptions, arguments, and options.
